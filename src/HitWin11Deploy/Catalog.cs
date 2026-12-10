@@ -152,7 +152,7 @@ namespace HitWin11Deploy
             });
             Add(list, new AppItem("bat_boot", "关闭引导界面.bat", "实用工具", AppKind.GenBat)
             {
-                Desc = "生成批处理：禁用常见开机引导/向导启动项（可再用记事本编辑）",
+                Desc = "生成批处理：把开机引导选择界面的倒计时设为 0 秒，开机不再停留（需管理员运行；想恢复就跑「引导时间恢复默认值.bat」）",
                 BatName = "关闭引导界面.bat",
                 BatContent = BatTexts.CloseBootGuide
             });
@@ -192,11 +192,11 @@ namespace HitWin11Deploy
             "@echo off\n" +
             "chcp 65001 >nul\n" +
             "title 关闭引导界面\n" +
-            "echo 正在关闭开机引导界面/向导启动项...\n" +
-            "reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v HiteGuide /f >nul 2>&1\n" +
-            "reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v GuideStart /f >nul 2>&1\n" +
-            "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\" /v DisablePreviewDesktop /t REG_DWORD /d 1 /f >nul 2>&1\n" +
-            "echo 完成。若仍有引导界面，请在 任务管理器→启动 中禁用对应程序。\n" +
+            "echo 正在关闭开机引导选择界面（把倒计时设为 0 秒）...\n" +
+            "bcdedit /set {bootmgr} timeout 0 >nul 2>&1\n" +
+            "echo 完成（引导选择等待时间 = 0 秒，开机不再停留）。\n" +
+            "echo 需要恢复时请运行「引导时间恢复默认值.bat」（默认 5 秒）。\n" +
+            "echo 注意：本脚本需要以管理员身份运行。\n" +
             "pause\n";
 
         public const string RestoreBootTimeout =
