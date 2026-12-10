@@ -133,10 +133,13 @@ namespace HitWin11Deploy
 
         private void DoGenBat(AppItem it)
         {
-            string target = Path.Combine(outputDir, it.BatName);
+            string dir = it.BatToDesktop
+                ? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+                : outputDir;
+            string target = Path.Combine(dir, it.BatName);
             // 用 UTF-8 带 BOM 保存，避免 bat 里中文乱码
             File.WriteAllText(target, it.BatContent, new UTF8Encoding(true));
-            Say("   已生成：" + it.BatName);
+            Say("   已生成：" + target);
         }
 
         private void DoDriver(AppItem it)

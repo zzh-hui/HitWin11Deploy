@@ -36,7 +36,7 @@
 | 控制面板 | 系统图标分类 · 注册表开启 |
 | 微信 | 常用软件 · 官方直链下载 |
 | VLC media player | 常用软件 · 打开官网 |
-| PPT | 常用软件 · 打开 WPS 官网 |
+| PPT | **Microsoft 365 ProPlus（Office 365）** · 常用软件 · MAS 站给的微软官方 Click-to-Run 直链自动下载安装引导程序 |
 | 火绒安全软件 / 火绒应用商店 | 常用软件 · 打开官网 |
 | 鸿合三点伴 / 多屏互动 / 视频展台 / 应用中心 / 媒体中心 / 录课助手 / 鸿合驱动程序 | 教学软件 · 打开鸿合官网按型号获取 |
 | 希沃白板 5 | 教学软件 · 打开希沃官网 |
@@ -44,6 +44,7 @@
 | 滑动关机 | 实用工具 · 无官方固定直链，打开吾爱破解等你自行获取 |
 | 关闭引导界面.bat | 实用工具 · 由工具生成该脚本 |
 | 引导时间恢复默认值.bat | 实用工具 · 由工具生成该脚本 |
+| MAS 激活 Win and office | 实用工具 · 由工具**直接生成到桌面**的 `.cmd`，双击打开 MAS 官方菜单由你自行选择激活方式 |
 | Microsoft Edge | 系统自带，已省略 |
 | 班歌，校歌（文件夹） | 按你的要求已省略 |
 
@@ -77,6 +78,22 @@
 
 - `关闭引导界面.bat`：把开机引导选择界面的**倒计时设为 0 秒**（`bcdedit /set {bootmgr} timeout 0`），开机不再停留——这就是你原来那个 cmd 的做法。
 - `引导时间恢复默认值.bat`：把等待时间**恢复为默认 5 秒**（`bcdedit /set {bootmgr} timeout 5`）。如果系统只有一个 Windows 11 引导，这个值实际看不出差别，但保留以防多系统。
+
+---
+
+## Office 365 与 MAS 激活脚本
+
+- **PPT / Office**：你原本用的是 MAS 站给的微软官方 Click-to-Run 部署直链，工具已把它作为「Microsoft 365 ProPlus（PPT/Office）」放进常用软件，自动下载安装引导程序：
+
+  ```
+  https://c2rsetup.officeapps.live.com/c2r/download.aspx?ProductreleaseID=O365ProPlusRetail&platform=x64&language=zh-cn&version=O16GA
+  ```
+
+  装的是 Office 365 专业增强版零售版、x64、简体中文、O16GA 通道。下载后运行引导程序即可在线安装。
+
+- **MAS 激活脚本**：工具会**直接在桌面生成** `MAS 激活 Win and office.cmd`。双击后运行 MAS 官方一键入口（`irm https://get.activated.win | iex`，官网 <https://massgrave.dev>）打开菜单，**由你自己选绿色选项**，脚本本身不自动执行任何激活。这跟 MAS 官网提供的 `MAS_AIO.cmd` 是一个性质——只是个启动器。需要联网，且杀软可能报毒，按需放行。
+
+  > 激活脚本仅用于你自有/授权设备的部署场景，请遵守软件许可协议。
 
 ---
 

@@ -26,13 +26,14 @@ namespace HitWin11Deploy
         public string RegClsid;    // 系统图标 CLSID
         public string BatName;     // 生成的 bat 文件名
         public string BatContent;  // 生成的 bat 内容
+        public bool BatToDesktop;  // 生成到桌面（默认生成到下载目录）
         public bool Critical;      // 危险/需二次确认
 
         public AppItem(string id, string name, string group, AppKind kind)
         {
             Id = id; Name = name; Group = group; Kind = kind;
             Desc = ""; Url = ""; FileName = ""; RegClsid = "";
-            BatName = ""; BatContent = ""; Critical = false;
+            BatName = ""; BatContent = ""; BatToDesktop = false; Critical = false;
         }
     }
 
@@ -91,10 +92,11 @@ namespace HitWin11Deploy
                 Desc = "火绒应用商店 2.0 · 打开官网下载",
                 Url = "https://www.huorong.cn/"
             });
-            Add(list, new AppItem("ppt", "PPT / WPS Office", "常用软件", AppKind.OpenPage)
+            Add(list, new AppItem("office365", "Microsoft 365 ProPlus（PPT/Office）", "常用软件", AppKind.Download)
             {
-                Desc = "看图里是演示文稿软件 · 打开 WPS 官网下载个人版",
-                Url = "https://www.wps.cn/"
+                Desc = "Office 365 专业增强版 x64 简体中文 · MAS 站给的微软官方 Click-to-Run 部署直链，自动下载安装引导程序（O16GA 零售版）",
+                Url = "https://c2rsetup.officeapps.live.com/c2r/download.aspx?ProductreleaseID=O365ProPlusRetail&platform=x64&language=zh-cn&version=O16GA",
+                FileName = "Office365_ProPlus_x64_zh-cn.exe"
             });
 
             // ---------- 三、教学软件（鸿合 / 希沃，无公开直链，开官网手动下）----------
@@ -162,6 +164,13 @@ namespace HitWin11Deploy
                 BatName = "引导时间恢复默认值.bat",
                 BatContent = BatTexts.RestoreBootTimeout
             });
+            Add(list, new AppItem("mas_activate", "MAS 激活 Win and office", "实用工具", AppKind.GenBat)
+            {
+                Desc = "在桌面生成「MAS 激活 Win and office.cmd」，双击后打开 MAS 官方菜单，由你自己选择激活方式（脚本不自动激活）",
+                BatName = "MAS 激活 Win and office.cmd",
+                BatContent = BatTexts.MasActivate,
+                BatToDesktop = true
+            });
 
             // ---------- 五、系统设置（可选，不再强制）----------
             Add(list, new AppItem("no_update", "关闭 Windows 自动更新", "系统设置", AppKind.ToggleUpdate)
@@ -228,6 +237,22 @@ namespace HitWin11Deploy
             "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\" /v NoAutoUpdate /f >nul 2>&1\n" +
             "net start wuauserv >nul 2>&1\n" +
             "echo 完成。自动更新已恢复。\n" +
+            "pause\n";
+
+        public const string MasActivate =
+            "@echo off\n" +
+            "chcp 65001 >nul\n" +
+            "title MAS 激活 Win and office\n" +
+            "echo ============================================\n" +
+            "echo   MAS (Microsoft Activation Scripts)\n" +
+            "echo   官网：https://massgrave.dev\n" +
+            "echo ============================================\n" +
+            "echo.\n" +
+            "echo 正在打开 MAS 菜单，请在菜单里自行选择绿色选项。\n" +
+            "echo （本脚本只负责打开菜单，不自动执行任何激活。）\n" +
+            "echo.\n" +
+            "powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://get.activated.win | iex\"\n" +
+            "echo.\n" +
             "pause\n";
     }
 }
