@@ -292,6 +292,7 @@ namespace HitWin11Deploy
                 case AppKind.OpenPage: return " 打开官网手动下载 ";
                 case AppKind.RegIcon: return " 系统图标开关 ";
                 case AppKind.GenBat: return " 生成脚本 ";
+                case AppKind.FetchScript: return " 下载官方脚本到桌面 ";
                 case AppKind.Driver: return " 驱动·蓝奏云 ";
                 case AppKind.ToggleUpdate: return " 可选设置 ";
                 default: return "";
@@ -344,7 +345,7 @@ namespace HitWin11Deploy
             foreach (var i in selected) names += "· " + i.Name + "\n";
             string confirm = "即将部署以下 " + selected.Count + " 项：\n\n" + names +
                 "\n下载目录：" + outputDir +
-                "\n\n注意：\n1) 只有「官方直链下载」会自动下载，其余会打开网页或生成脚本。\n" +
+                "\n\n注意：\n1) 「官方直链下载」和「下载官方脚本到桌面」会自动下载，其余会打开网页或生成脚本。\n" +
                 "2) 不会自动安装任何软件，下载完请手动运行。\n" +
                 "3) 驱动总裁使用吾爱破解免扫码版（蓝奏云），不使用官网版。";
             if (hasDanger)

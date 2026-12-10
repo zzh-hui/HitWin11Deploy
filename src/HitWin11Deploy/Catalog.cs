@@ -10,6 +10,7 @@ namespace HitWin11Deploy
         OpenPage,      // 没有稳定直链，打开官网让用户手动下载
         RegIcon,       // 通过注册表开启"桌面系统图标"
         GenBat,        // 由程序生成一个 .bat 到桌面/输出目录
+        FetchScript,   // 从仓库下载官方脚本（MAS_AIO.cmd）到桌面并改名
         Driver,        // 驱动总裁：吾爱破解免扫码版（蓝奏云）
         ToggleUpdate   // 关闭 / 开启 Windows 自动更新
     }
@@ -164,11 +165,11 @@ namespace HitWin11Deploy
                 BatName = "引导时间恢复默认值.bat",
                 BatContent = BatTexts.RestoreBootTimeout
             });
-            Add(list, new AppItem("mas_activate", "MAS 激活 Win and office", "实用工具", AppKind.GenBat)
+            Add(list, new AppItem("mas_activate", "MAS 激活 Win and office", "实用工具", AppKind.FetchScript)
             {
-                Desc = "在桌面生成「MAS 激活 Win and office.cmd」，双击后打开 MAS 官方菜单，由你自己选择激活方式（脚本不自动激活）",
+                Desc = "下载 MAS 官方脚本（MAS_AIO.cmd v3.14，原样不改）到桌面，重命名为「MAS 激活 Win and office.cmd」，双击后由你自己在菜单里选择激活方式",
                 BatName = "MAS 激活 Win and office.cmd",
-                BatContent = BatTexts.MasActivate,
+                Url = "https://cdn.jsdelivr.net/gh/zzh-hui/HitWin11Deploy@main/assets/MAS_AIO.cmd",
                 BatToDesktop = true
             });
 
@@ -237,22 +238,6 @@ namespace HitWin11Deploy
             "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\" /v NoAutoUpdate /f >nul 2>&1\n" +
             "net start wuauserv >nul 2>&1\n" +
             "echo 完成。自动更新已恢复。\n" +
-            "pause\n";
-
-        public const string MasActivate =
-            "@echo off\n" +
-            "chcp 65001 >nul\n" +
-            "title MAS 激活 Win and office\n" +
-            "echo ============================================\n" +
-            "echo   MAS (Microsoft Activation Scripts)\n" +
-            "echo   官网：https://massgrave.dev\n" +
-            "echo ============================================\n" +
-            "echo.\n" +
-            "echo 正在打开 MAS 菜单，请在菜单里自行选择绿色选项。\n" +
-            "echo （本脚本只负责打开菜单，不自动执行任何激活。）\n" +
-            "echo.\n" +
-            "powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://get.activated.win | iex\"\n" +
-            "echo.\n" +
             "pause\n";
     }
 }
