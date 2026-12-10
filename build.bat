@@ -15,6 +15,7 @@ if not exist "%CSC%" (
 if not exist bin\Release mkdir bin\Release
 
 "%CSC%" /nologo /target:winexe /optimize+ /out:bin\Release\HitWin11Deploy.exe ^
+  /resource:assets\MAS_AIO.cmd,MAS_AIO.cmd ^
   /r:System.dll ^
   /r:System.Core.dll ^
   /r:System.Drawing.dll ^

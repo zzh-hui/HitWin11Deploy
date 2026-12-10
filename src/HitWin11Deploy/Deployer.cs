@@ -152,86 +152,33 @@ namespace HitWin11Deploy
                 : outputDir;
             string target = Path.Combine(dir, it.BatName);
 
-            // 首选 jsDelivr CDN；失败再退回 GitHub API contents（base64 解码）
-            bool ok = false;
-            try
-            {
-                Say("   从 CDN 下载官方脚本：" + it.Url);
-                using (var wc = new WebClient())
-                {
-                    wc.Headers.Add("User-Agent", "Mozilla/5.0 HitWin11Deploy");
-                    wc.DownloadFile(it.Url, target);
-                }
-                ok = true;
-            }
-            catch (Exception ex1)
-            {
-                Say("   CDN 失败：" + ex1.Message + "，改用 GitHub API...");
-                try
-                {
-                    DownloadViaApi(it, target);
-                    ok = true;
-                }
-                catch (Exception ex2)
-                {
-                    throw new Exception("CDN 与 API 均下载失败：" + ex1.Message + " / " + ex2.Message);
-                }
-            }
-
-            if (ok)
-                Say("   已保存官方脚本到：" + target + "（双击运行，自行选择激活方式）");
+            // 官方脚本作为嵌入资源编译进 exe，离线释放，完全不依赖网络下载
+            byte[] data = ReadEmbeddedScript();
+            File.WriteAllBytes(target, data);
+            Say("   已释放官方 MAS_AIO.cmd 到：" + target + "（双击运行，自行选择激活方式）");
         }
 
-        private void DownloadViaApi(AppItem it, string target)
+        private static byte[] ReadEmbeddedScript()
         {
-            string api = "https://api.github.com/repos/zzh-hui/HitWin11Deploy/contents/assets/MAS_AIO.cmd?ref=main";
-            using (var wc = new WebClient())
+            var asm = System.Reflection.Assembly.GetExecutingAssembly();
+            // 资源名通常为 <RootNamespace>.assets.MAS_AIO.cmd；做模糊匹配更稳
+            string name = null;
+            foreach (var n in asm.GetManifestResourceNames())
             {
-                wc.Headers.Add("User-Agent", "Mozilla/5.0 HitWin11Deploy");
-                wc.Headers.Add("Accept", "application/vnd.github+json");
-                string json = wc.DownloadString(api);
-                string b64 = ExtractJsonField(json, "content");
-                // 去掉 base64 里所有空白（\n 转义已被 ExtractJsonField 转成真实字符）
-                var clean = new StringBuilder();
-                foreach (char ch in b64)
-                    if (!char.IsWhiteSpace(ch)) clean.Append(ch);
-                byte[] data = Convert.FromBase64String(clean.ToString());
-                File.WriteAllBytes(target, data);
-            }
-        }
-
-        // 极简 JSON 字段提取（避免引入 JSON 库）
-        private static string ExtractJsonField(string json, string field)
-        {
-            string key = "\"" + field + "\"";
-            int i = json.IndexOf(key);
-            if (i < 0) throw new Exception("API 返回中未找到字段 " + field);
-            int colon = json.IndexOf(':', i + key.Length);
-            int q1 = json.IndexOf('"', colon + 1);
-            var sb = new StringBuilder();
-            for (int p = q1 + 1; p < json.Length; p++)
-            {
-                char ch = json[p];
-                if (ch == '\\')
+                if (n.EndsWith("MAS_AIO.cmd", StringComparison.OrdinalIgnoreCase))
                 {
-                    char nx = json[p + 1];
-                    switch (nx)
-                    {
-                        case 'n': sb.Append('\n'); break;
-                        case 'r': sb.Append('\r'); break;
-                        case 't': sb.Append('\t'); break;
-                        case '"': sb.Append('"'); break;
-                        case '\\': sb.Append('\\'); break;
-                        case '/': sb.Append('/'); break;
-                        default: sb.Append(nx); break;
-                    }
-                    p++;
-                    continue;
+                    name = n; break;
                 }
-                if (ch == '"') break;
-                sb.Append(ch);
             }
-            return sb.ToString();
+            if (name == null)
+                throw new Exception("exe 内未找到嵌入的 MAS_AIO.cmd 资源（请检查编译时是否加了 /resource）");
+            using (var s = asm.GetManifestResourceStream(name))
+            {
+                if (s == null) throw new Exception("无法读取嵌入资源：" + name);
+                var ms = new System.IO.MemoryStream();
+                s.CopyTo(ms);
+                return ms.ToArray();
+            }
         }
 
         private void DoDriver(AppItem it)

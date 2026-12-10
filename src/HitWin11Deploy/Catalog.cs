@@ -169,7 +169,7 @@ namespace HitWin11Deploy
             {
                 Desc = "下载 MAS 官方脚本（MAS_AIO.cmd v3.14，原样不改）到桌面，重命名为「MAS 激活 Win and office.cmd」，双击后由你自己在菜单里选择激活方式",
                 BatName = "MAS 激活 Win and office.cmd",
-                Url = "https://cdn.jsdelivr.net/gh/zzh-hui/HitWin11Deploy@main/assets/MAS_AIO.cmd",
+                Url = "https://raw.githubusercontent.com/zzh-hui/HitWin11Deploy/main/assets/MAS_AIO.cmd",
                 BatToDesktop = true
             });
 
