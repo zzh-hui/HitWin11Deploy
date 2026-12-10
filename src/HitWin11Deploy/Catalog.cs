@@ -78,10 +78,11 @@ namespace HitWin11Deploy
                 Url = "https://dldir1.qq.com/weixin/Windows/WeChatSetup.exe",
                 FileName = "WeChatSetup.exe"
             });
-            Add(list, new AppItem("vlc", "VLC media player", "常用软件", AppKind.OpenPage)
+            Add(list, new AppItem("vlc", "VLC media player（64 位）", "常用软件", AppKind.Download)
             {
-                Desc = "开源播放器 · 打开官网下载（版本更新频繁，不写死直链）",
-                Url = "https://www.videolan.org/vlc/download-windows.html"
+                Desc = "开源播放器 · 官方 64 位安装包 3.0.24（Win11 只有 64 位，ARM64 机型请到官网选 ARM64 版）",
+                Url = "https://free.nchc.org.tw/vlc/vlc/3.0.24/win64/vlc-3.0.24-win64.exe",
+                FileName = "vlc-3.0.24-win64.exe"
             });
             Add(list, new AppItem("huorong", "火绒安全软件", "常用软件", AppKind.OpenPage)
             {
