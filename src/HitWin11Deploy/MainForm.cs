@@ -53,7 +53,7 @@ namespace HitWin11Deploy
             ShowGroup(currentGroup);
             AppendLog("欢迎使用 HitWin11Deploy。");
             AppendLog("本工具是绿色版，建议把 exe 放在桌面（或任意可写目录）直接运行，不要放进 Program Files。");
-            AppendLog("卸载：把「卸载 HitWin11Deploy.bat」和 exe 放在同一目录，双击即可。");
+            AppendLog("卸载：把「Uninstall-HitWin11Deploy.bat」和 exe 放在同一目录，双击即可。");
             AppendLog("本工具不会在打开时自动下载任何东西——请只勾选你需要的项，再点「开始部署」。");
             AppendLog("下载目录：" + outputDir);
             if (!NativeMethods.IsAdministrator())

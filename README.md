@@ -101,14 +101,14 @@
 到 [Releases](https://github.com/zzh-hui/HitWin11Deploy/releases/latest) 下载两个文件，**一起放在桌面**：
 
 - `HitWin11Deploy.exe`：程序本体，绿色版，双击运行。
-- `卸载 HitWin11Deploy.bat`：卸载用，和 exe 放在同一目录。
+- `Uninstall-HitWin11Deploy.bat`：卸载脚本，和 exe 放在同一目录（下载后可以自己改名，不影响使用）。
 
 1. 直接双击桌面上的 `HitWin11Deploy.exe`。系统图标和自动更新相关操作需要权限，建议右键**以管理员身份运行**。它要往桌面生成脚本和快捷方式，所以别放进 `C:\Program Files`，放桌面或别的可写目录最省事。
 2. 在左侧切换分类，右侧勾选你要的项目。**默认一个都不勾选。**
 3. 点「开始部署」，确认清单后开始。只有「官方直链下载」会自动下载到你桌面的 `HitWin11Deploy_下载` 文件夹，其余是打开网页或生成脚本。
 4. 下载完的安装包请**手动运行**安装。
 
-用完了想清掉，双击 `卸载 HitWin11Deploy.bat`：它会结束正在运行的程序、删掉 exe，再问你要不要一并删除 `HitWin11Deploy_下载` 里的安装包，最后把卸载脚本自己也删掉。
+用完了想清掉，双击 `Uninstall-HitWin11Deploy.bat`：它会结束正在运行的程序、删掉 exe，再问你要不要一并删除 `HitWin11Deploy_下载` 里的安装包，最后把卸载脚本自己也删掉。
 
 生成/下载的脚本里，`关闭自动更新.bat` 与 `打开自动更新.bat` 成对出现，随时可恢复。还有一对引导界面脚本，都是管理员运行：
 
@@ -153,7 +153,7 @@ HitWin11Deploy/
 ├─ build.bat
 ├─ assets/MAS_AIO.cmd     MAS 官方脚本（构建时作为嵌入资源打进 exe）
 ├─ uninstall/
-│  └─ 卸载 HitWin11Deploy.bat   绿色版的卸载脚本，随 Release 一起发布
+│  └─ Uninstall-HitWin11Deploy.bat   绿色版的卸载脚本，随 Release 一起发布
 ├─ src/HitWin11Deploy/
 │  ├─ Program.cs         程序入口
 │  ├─ Catalog.cs         应用清单（对象映射、下载源、脚本内容）
