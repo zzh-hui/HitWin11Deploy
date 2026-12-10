@@ -98,7 +98,7 @@
 
 ## 使用
 
-1. 下载 `bin/Release/HitWin11Deploy.exe` 到 Windows 电脑（建议右键**以管理员身份运行**，系统图标/自动更新相关操作需要权限）。
+1. 到 [Releases](https://github.com/zzh-hui/HitWin11Deploy/releases/latest) 下载 `HitWin11Deploy.exe`，单文件、免安装。建议右键**以管理员身份运行**，系统图标和自动更新相关操作需要权限。
 2. 在左侧切换分类，右侧勾选你要的项目。**默认一个都不勾选。**
 3. 点「开始部署」，确认清单后开始。只有「官方直链下载」会自动下载到你桌面的 `HitWin11Deploy_下载` 文件夹，其余是打开网页或生成脚本。
 4. 下载完的安装包请**手动运行**安装。
