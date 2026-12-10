@@ -52,6 +52,8 @@ namespace HitWin11Deploy
             BuildUI();
             ShowGroup(currentGroup);
             AppendLog("欢迎使用 HitWin11Deploy。");
+            AppendLog("本工具是绿色版，建议把 exe 放在桌面（或任意可写目录）直接运行，不要放进 Program Files。");
+            AppendLog("卸载：把「卸载 HitWin11Deploy.bat」和 exe 放在同一目录，双击即可。");
             AppendLog("本工具不会在打开时自动下载任何东西——请只勾选你需要的项，再点「开始部署」。");
             AppendLog("下载目录：" + outputDir);
             if (!NativeMethods.IsAdministrator())
@@ -70,7 +72,7 @@ namespace HitWin11Deploy
             };
             lblHint = new Label
             {
-                Text = "勾选需要的项目后点「开始部署」；默认全部不勾选，绝不会一打开就自动下载。",
+                Text = "绿色版，建议放在桌面运行 · 勾选项目后点「开始部署」，默认不勾选、不会自动下载。",
                 Font = new Font("Microsoft YaHei UI", 9F),
                 ForeColor = ACCENT, Left = 24, Top = 50, AutoSize = true
             };
