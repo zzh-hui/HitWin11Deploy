@@ -84,15 +84,17 @@ namespace HitWin11Deploy
                 Url = "https://free.nchc.org.tw/vlc/vlc/3.0.24/win64/vlc-3.0.24-win64.exe",
                 FileName = "vlc-3.0.24-win64.exe"
             });
-            Add(list, new AppItem("huorong", "火绒安全软件", "常用软件", AppKind.OpenPage)
+            Add(list, new AppItem("huorong", "火绒安全软件（64 位）", "常用软件", AppKind.Download)
             {
-                Desc = "轻量杀毒 · 打开官网下载个人版（无捆绑）",
-                Url = "https://www.huorong.cn/"
+                Desc = "轻量杀毒 · 官方直链（自动取最新 x64 版，无捆绑）",
+                Url = "https://www.huorong.cn/product/downloadHr60.php?pro=hr60&plat=x64UrlAll",
+                FileName = "HRSword-x64.exe"
             });
-            Add(list, new AppItem("hrstore", "火绒应用商店", "常用软件", AppKind.OpenPage)
+            Add(list, new AppItem("hrstore", "火绒应用商店", "常用软件", AppKind.Download)
             {
-                Desc = "火绒应用商店 2.0 · 打开官网下载",
-                Url = "https://www.huorong.cn/"
+                Desc = "火绒应用商店 2.0 · 官方直链",
+                Url = "https://www.huorong.cn/product/download.php?pro=appstore2",
+                FileName = "HrAppStore2.exe"
             });
             Add(list, new AppItem("office365", "Microsoft 365 ProPlus（PPT/Office）", "常用软件", AppKind.Download)
             {
@@ -104,48 +106,55 @@ namespace HitWin11Deploy
             // ---------- 三、教学软件（鸿合 / 希沃，无公开直链，开官网手动下）----------
             Add(list, new AppItem("hh3db", "鸿合三点伴", "教学软件", AppKind.OpenPage)
             {
-                Desc = "鸿合教学软件 · 打开鸿合官网获取",
-                Url = "https://www.hitevision.com/"
+                Desc = "课后服务平台，无公开客户端 · 打开官方站点",
+                Url = "https://www.hhsdb.com/"
             });
-            Add(list, new AppItem("hhdshd", "鸿合多屏互动", "教学软件", AppKind.OpenPage)
+            Add(list, new AppItem("hhdshd", "鸿合多屏互动（鸿合投屏）", "教学软件", AppKind.Download)
             {
-                Desc = "鸿合多屏互动 · 打开鸿合官网获取",
-                Url = "https://www.hitevision.com/"
+                Desc = "鸿合官方下载站 · 鸿合投屏接收端 3.1.6（多屏互动的现行版本，手机投屏/反控）",
+                Url = "https://appmarket.hitecloud.cn/appMarket/package/2026-10-30/9b5f874d82f04323ac5e6121ad151e44/%E9%B8%BF%E5%90%88%E6%8A%95%E5%B1%8F_%E6%8E%A5%E6%94%B6%E7%AB%AF_windows_3.1.6.exe",
+                FileName = "HiteShare_Receiver_3.1.6.exe"
             });
-            Add(list, new AppItem("hhdriver", "鸿合驱动程序", "教学软件", AppKind.OpenPage)
+            Add(list, new AppItem("hhdriver", "鸿合驱动程序（服务程序）", "教学软件", AppKind.Download)
             {
-                Desc = "鸿合硬件驱动（非通用驱动）· 随设备型号不同，打开鸿合官网按型号获取",
-                Url = "https://www.hitevision.com/"
+                Desc = "鸿合官方下载站 · 服务程序 8.3.3（白板软件与硬件联动，重装系统后修复触摸/白板驱动）",
+                Url = "https://appmarket.hitecloud.cn/appMarket/package/2022-04-22/970704f33b4240c9a3ad43c095b01bf7/%E9%B8%BF%E5%90%88%E6%9C%8D%E5%8A%A1%E7%A8%8B%E5%BA%8F.exe",
+                FileName = "HiteService_8.3.3.exe"
             });
-            Add(list, new AppItem("hhspzt", "鸿合视频展台", "教学软件", AppKind.OpenPage)
+            Add(list, new AppItem("hhspzt", "鸿合视频展台", "教学软件", AppKind.Download)
             {
-                Desc = "鸿合视频展台 · 打开鸿合官网获取",
-                Url = "https://www.hitevision.com/"
+                Desc = "鸿合官方下载站 · 视频展台 9.0.1.20260106",
+                Url = "https://appmarket.hitecloud.cn/appMarket/package/2026-10-28/2f776be76d27435f94f76760099c0509/%E9%B8%BF%E5%90%88%E8%A7%86%E9%A2%91%E5%B1%95%E5%8F%B0_Windows_V9.0.1.20260106.exe",
+                FileName = "HiteVisualizer_9.0.1.exe"
             });
-            Add(list, new AppItem("hhapp", "鸿合应用中心", "教学软件", AppKind.OpenPage)
+            Add(list, new AppItem("hhapp", "鸿合应用中心", "教学软件", AppKind.Download)
             {
-                Desc = "鸿合应用中心 · 打开鸿合官网获取",
-                Url = "https://www.hitevision.com/"
+                Desc = "鸿合官方下载站 · 应用中心 1.0.1",
+                Url = "https://appmarket.hitecloud.cn/appMarket/package/2024-01-24/e6b34e97230d406fb9eeee14d9bffda0/%E9%B8%BF%E5%90%88%E5%BA%94%E7%94%A8%E4%B8%AD%E5%BF%83.exe",
+                FileName = "HiteAppCenter_1.0.1.exe"
             });
-            Add(list, new AppItem("hhmedia", "鸿合媒体中心", "教学软件", AppKind.OpenPage)
+            Add(list, new AppItem("hhmedia", "鸿合媒体中心", "教学软件", AppKind.Download)
             {
-                Desc = "鸿合媒体中心 · 打开鸿合官网获取",
-                Url = "https://www.hitevision.com/"
+                Desc = "鸿合官方下载站 · 媒体中心 1.0.1",
+                Url = "https://appmarket.hitecloud.cn/appMarket/package/2023-12-20/22de2caa731245ac9fa81bb4b21604b7/HitemcPresenterPro.exe",
+                FileName = "HiteMediaCenter_1.0.1.exe"
             });
-            Add(list, new AppItem("hhlk", "鸿合录课助手", "教学软件", AppKind.OpenPage)
+            Add(list, new AppItem("hhlk", "鸿合录课助手", "教学软件", AppKind.Download)
             {
-                Desc = "鸿合录课助手 · 打开鸿合官网获取",
-                Url = "https://www.hitevision.com/"
+                Desc = "鸿合官方下载站 · 录课助手 4.0.1",
+                Url = "https://appmarket.hitecloud.cn/appMarket/package/2025-04-18/ad8ecfcf018c473abe6a9003ffe64697/%E9%B8%BF%E5%90%88%E5%BD%95%E8%AF%BE%E5%8A%A9%E6%89%8B.exe",
+                FileName = "HiteRecord_4.0.1.exe"
             });
-            Add(list, new AppItem("seewo5", "希沃白板 5", "教学软件", AppKind.OpenPage)
+            Add(list, new AppItem("seewo5", "希沃白板 5", "教学软件", AppKind.Download)
             {
-                Desc = "希沃白板 5 教学软件 · 打开希沃官网获取",
-                Url = "https://www.seewo.com/"
+                Desc = "希沃官方直链 · 白板 5 Windows 版（自动取最新版）",
+                Url = "https://e.seewo.com/download/file?code=EasiNote5",
+                FileName = "EasiNote5_Setup.exe"
             });
             Add(list, new AppItem("seewo_sidebar", "屏幕截图（希沃侧边栏）", "教学软件", AppKind.OpenPage)
             {
-                Desc = "截图里「屏幕截图」其实是希沃侧边栏的附加程序 · 打开希沃官网获取",
-                Url = "https://www.seewo.com/"
+                Desc = "截图里「屏幕截图」是希沃侧边栏的附加程序，随「希沃管家（大板端）」安装 · 打开希沃下载中心选希沃管家",
+                Url = "https://seewo.com/support/customer/download"
             });
 
             // ---------- 四、实用脚本 / 小工具 ----------
