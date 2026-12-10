@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using Microsoft.Win32;
@@ -62,6 +63,9 @@ namespace HitWin11Deploy
                             break;
                         case AppKind.GenBat:
                             DoGenBat(it);
+                            break;
+                        case AppKind.Shortcut:
+                            DoShortcut(it);
                             break;
                         case AppKind.FetchScript:
                             DoFetchScript(it);
@@ -143,6 +147,36 @@ namespace HitWin11Deploy
             // 用 UTF-8 带 BOM 保存，避免 bat 里中文乱码
             File.WriteAllText(target, it.BatContent, new UTF8Encoding(true));
             Say("   已生成：" + target);
+        }
+
+        // 创建 .lnk 快捷方式。用 WScript.Shell 的后期绑定，避免引用 COM 互操作程序集
+        private void DoShortcut(AppItem it)
+        {
+            string dir = it.BatToDesktop
+                ? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+                : outputDir;
+            string lnk = Path.Combine(dir, it.BatName);
+            string target = Environment.ExpandEnvironmentVariables(it.TargetPath);
+
+            if (!File.Exists(target))
+                throw new Exception("系统里找不到 " + target + "（可能是精简版系统删掉了该组件）");
+
+            Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+            if (shellType == null)
+                throw new Exception("系统未提供 WScript.Shell，无法创建快捷方式");
+
+            object shell = Activator.CreateInstance(shellType);
+            object sc = shellType.InvokeMember("CreateShortcut",
+                BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
+            Type scType = sc.GetType();
+            scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { target });
+            scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { Path.GetDirectoryName(target) });
+            // 图标用程序自带的：目标文件,0
+            scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { target + ",0" });
+            scType.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "向下滑动关机" });
+            scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
+
+            Say("   已创建快捷方式：" + lnk + " → " + target);
         }
 
         private void DoFetchScript(AppItem it)

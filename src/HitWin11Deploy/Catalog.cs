@@ -10,6 +10,7 @@ namespace HitWin11Deploy
         OpenPage,      // 没有稳定直链，打开官网让用户手动下载
         RegIcon,       // 通过注册表开启"桌面系统图标"
         GenBat,        // 由程序生成一个 .bat 到桌面/输出目录
+        Shortcut,      // 由程序创建桌面快捷方式（指向系统自带程序）
         FetchScript,   // 从仓库下载官方脚本（MAS_AIO.cmd）到桌面并改名
         Driver,        // 驱动总裁：吾爱破解免扫码版（蓝奏云）
         ToggleUpdate   // 关闭 / 开启 Windows 自动更新
@@ -27,6 +28,7 @@ namespace HitWin11Deploy
         public string RegClsid;    // 系统图标 CLSID
         public string BatName;     // 生成的 bat 文件名
         public string BatContent;  // 生成的 bat 内容
+        public string TargetPath;  // 快捷方式指向的目标（可用 %windir% 等环境变量）
         public bool BatToDesktop;  // 生成到桌面（默认生成到下载目录）
         public bool Critical;      // 危险/需二次确认
 
@@ -34,7 +36,8 @@ namespace HitWin11Deploy
         {
             Id = id; Name = name; Group = group; Kind = kind;
             Desc = ""; Url = ""; FileName = ""; RegClsid = "";
-            BatName = ""; BatContent = ""; BatToDesktop = false; Critical = false;
+            BatName = ""; BatContent = ""; TargetPath = "";
+            BatToDesktop = false; Critical = false;
         }
     }
 
@@ -152,10 +155,12 @@ namespace HitWin11Deploy
                 FileName = "EasiNote5_Setup.exe"
             });
             // ---------- 四、实用脚本 / 小工具 ----------
-            Add(list, new AppItem("slide_off", "滑动关机", "实用工具", AppKind.OpenPage)
+            Add(list, new AppItem("slide_off", "滑动关机", "实用工具", AppKind.Shortcut)
             {
-                Desc = "第三方小工具，无官方固定直链 · 请从原 U 盘或可信来源获取",
-                Url = "https://www.52pojie.com/"
+                Desc = "在桌面创建快捷方式，指向系统自带的 SlideToShutDown.exe（Win10/11 内置，图标用该程序自带的，不下载任何东西）",
+                TargetPath = @"%windir%\System32\SlideToShutDown.exe",
+                BatName = "滑动关机.lnk",
+                BatToDesktop = true
             });
             Add(list, new AppItem("bat_boot", "关闭引导界面.bat", "实用工具", AppKind.GenBat)
             {
