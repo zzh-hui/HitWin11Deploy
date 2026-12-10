@@ -158,7 +158,7 @@ namespace HitWin11Deploy
             });
             Add(list, new AppItem("bat_timeout", "引导时间恢复默认值.bat", "实用工具", AppKind.GenBat)
             {
-                Desc = "生成批处理：把系统启动菜单等待时间恢复为默认（需管理员运行）",
+                Desc = "生成批处理：把开机引导选择界面的等待时间恢复为默认 5 秒（需管理员运行）",
                 BatName = "引导时间恢复默认值.bat",
                 BatContent = BatTexts.RestoreBootTimeout
             });
@@ -203,10 +203,10 @@ namespace HitWin11Deploy
             "@echo off\n" +
             "chcp 65001 >nul\n" +
             "title 引导时间恢复默认值\n" +
-            "echo 正在把启动菜单等待时间恢复为默认值...\n" +
-            "bcdedit /deletevalue {current} timeout >nul 2>&1\n" +
-            "bcdedit /deletevalue {bootmgr} timeout >nul 2>&1\n" +
-            "echo 完成（已移除自定义等待时间，恢复系统默认）。\n" +
+            "echo 正在把开机引导选择界面的等待时间设为默认 5 秒...\n" +
+            "bcdedit /set {bootmgr} timeout 5 >nul 2>&1\n" +
+            "echo 完成（等待时间 = 5 秒）。\n" +
+            "echo 提示：若系统只有一个 Windows 11 引导，这个值实际看不出差别，但保留以防多系统。\n" +
             "echo 注意：本脚本需要以管理员身份运行。\n" +
             "pause\n";
 
