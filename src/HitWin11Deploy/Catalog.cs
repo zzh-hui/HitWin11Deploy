@@ -151,12 +151,6 @@ namespace HitWin11Deploy
                 Url = "https://e.seewo.com/download/file?code=EasiNote5",
                 FileName = "EasiNote5_Setup.exe"
             });
-            Add(list, new AppItem("seewo_sidebar", "屏幕截图（希沃侧边栏）", "教学软件", AppKind.OpenPage)
-            {
-                Desc = "截图里「屏幕截图」是希沃侧边栏的附加程序，随「希沃管家（大板端）」安装 · 打开希沃下载中心选希沃管家",
-                Url = "https://seewo.com/support/customer/download"
-            });
-
             // ---------- 四、实用脚本 / 小工具 ----------
             Add(list, new AppItem("slide_off", "滑动关机", "实用工具", AppKind.OpenPage)
             {
