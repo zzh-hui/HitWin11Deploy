@@ -38,7 +38,7 @@ namespace HitWin11Deploy
         }
     }
 
-    // 应用清单：覆盖截图里的全部图标（除用户要求省略的 Edge、班歌/校歌文件夹）
+    // 应用清单：覆盖重装系统后常用的软件与桌面系统图标
     public static class Catalog
     {
         public const string DRIVER_LANZOU = "https://cgpz.lanzn.com/isgd52fb2wqj";
