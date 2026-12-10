@@ -106,12 +106,7 @@ namespace HitWin11Deploy
                 FileName = "Office365_ProPlus_x64_zh-cn.exe"
             });
 
-            // ---------- 三、教学软件（鸿合 / 希沃，无公开直链，开官网手动下）----------
-            Add(list, new AppItem("hh3db", "鸿合三点伴", "教学软件", AppKind.OpenPage)
-            {
-                Desc = "课后服务平台，无公开客户端 · 打开官方站点",
-                Url = "https://www.hhsdb.com/"
-            });
+            // ---------- 三、教学软件（鸿合 / 希沃，走官方直链）----------
             Add(list, new AppItem("hhdshd", "鸿合多屏互动（鸿合投屏）", "教学软件", AppKind.Download)
             {
                 Desc = "鸿合官方下载站 · 鸿合投屏接收端 3.1.6（多屏互动的现行版本，手机投屏/反控）",
@@ -132,7 +127,7 @@ namespace HitWin11Deploy
             });
             Add(list, new AppItem("hhapp", "鸿合应用中心", "教学软件", AppKind.Download)
             {
-                Desc = "鸿合官方下载站 · 应用中心 1.0.1",
+                Desc = "鸿合官方下载站 · 应用中心 1.0.1。鸿合三点伴等教学应用没有网页直链，装好应用中心后在应用中心里下载",
                 Url = "https://appmarket.hitecloud.cn/appMarket/package/2024-01-24/e6b34e97230d406fb9eeee14d9bffda0/%E9%B8%BF%E5%90%88%E5%BA%94%E7%94%A8%E4%B8%AD%E5%BF%83.exe",
                 FileName = "HiteAppCenter_1.0.1.exe"
             });
@@ -176,9 +171,8 @@ namespace HitWin11Deploy
             });
             Add(list, new AppItem("mas_activate", "MAS 激活 Win and office", "实用工具", AppKind.FetchScript)
             {
-                Desc = "下载 MAS 官方脚本（MAS_AIO.cmd v3.14，原样不改）到桌面，重命名为「MAS 激活 Win and office.cmd」，双击后由你自己在菜单里选择激活方式",
+                Desc = "从程序内嵌资源离线释放 MAS 官方脚本（MAS_AIO.cmd v3.14，原样不改）到桌面，重命名为「MAS 激活 Win and office.cmd」，双击后由你自己在菜单里选择激活方式",
                 BatName = "MAS 激活 Win and office.cmd",
-                Url = "https://raw.githubusercontent.com/zzh-hui/HitWin11Deploy/main/assets/MAS_AIO.cmd",
                 BatToDesktop = true
             });
 
@@ -192,7 +186,7 @@ namespace HitWin11Deploy
             // ---------- 六、驱动（独立区，吾爱破解免扫码版）----------
             Add(list, new AppItem("drvceo", "驱动总裁（吾爱免扫码版）", "驱动", AppKind.Driver)
             {
-                Desc = "v2.18.0.10 免扫码绿色单文件版 · 已去除 QQ 游戏/软件魔盒/biubiu 等捆绑 · 蓝奏云直链（不用官网版，官网版会装第三方程序）",
+                Desc = "v2.18.0.10 免扫码绿色单文件版 · 已去除 QQ 游戏/软件魔盒/biubiu 等捆绑\n蓝奏云直链，不用官网版（官网版会静默装第三方程序）",
                 Url = DRIVER_LANZOU
             });
 
