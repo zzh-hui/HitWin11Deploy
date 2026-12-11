@@ -19,13 +19,24 @@ namespace HitWin11Deploy
 
         private string outputDir;
         private volatile bool cancel;
+        private Process downloadProcess;
 
         public Deployer(string outputDir)
         {
             this.outputDir = outputDir;
         }
 
-        public void Cancel() { cancel = true; }
+        public void Cancel()
+        {
+            cancel = true;
+            // 立即中断正在进行的下载进程，不必等它跑完
+            Process p = downloadProcess;
+            if (p != null)
+            {
+                try { if (!p.HasExited) p.Kill(); }
+                catch { }
+            }
+        }
 
         private void Say(string s)
         {
@@ -90,7 +101,9 @@ namespace HitWin11Deploy
                 if (Progress != null) Progress(done, total);
             }
 
-            NativeMethods.RefreshDesktop();
+            // 刷新桌面图标（某些精简系统可能缺少该 API，失败不影响部署结果）
+            try { NativeMethods.RefreshDesktop(); }
+            catch { }
 
             bool ok = allOk && !cancel;
             string msg = ok ? "全部完成。" : (cancel ? "已取消，部分项目未完成。" : "部分项目失败：\n" + errors.ToString());
@@ -101,18 +114,146 @@ namespace HitWin11Deploy
         {
             string target = Path.Combine(outputDir, it.FileName);
             Say("   下载到：" + target);
+
+            // 主用系统自带 curl（Win10 1803+ 内置），支持断点续传和重定向，最稳；
+            // 老系统没有 curl 就退回 BITS（支持断点续传）；再不行才用内置的 WebClient。
+            bool ok = false;
+            string lastError = "";
+            try
+            {
+                ok = DownloadWithCurl(it.Url, target, out lastError);
+            }
+            catch (Exception ex) { lastError = ex.Message; }
+
+            if (!ok && !cancel)
+            {
+                Say("   curl 不可用或失败（" + lastError + "），尝试系统 BITS 下载");
+                try { ok = DownloadWithBits(it.Url, target, out lastError); }
+                catch (Exception ex) { lastError = ex.Message; }
+            }
+
+            if (!ok && !cancel)
+            {
+                Say("   BITS 也不可用，回退内置下载器");
+                DownloadWithWebClient(it.Url, target);
+                ok = true;
+            }
+
+            if (cancel) throw new Exception("用户已取消下载");
+            if (!ok || !File.Exists(target) || new FileInfo(target).Length == 0)
+                throw new Exception("下载失败：" + lastError);
+
+            Say("   已下载：" + it.FileName + "（" + new FileInfo(target).Length / 1024 + " KB，未自动安装，请手动运行）");
+        }
+
+        // 用 Windows 10/11 自带的 curl.exe，断点续传 + 自动跟随跳转，最稳定
+        private bool DownloadWithCurl(string url, string target, out string error)
+        {
+            error = "";
+            string curl = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "curl.exe");
+            if (!File.Exists(curl))
+                curl = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86), "curl.exe");
+            if (!File.Exists(curl)) { error = "系统未找到 curl.exe"; return false; }
+
+            // -L 跟随跳转；-C - 断点续传；--retry 失败重试；-f 隐藏进度只留错误
+            string args = string.Format("-L -C - --retry 3 --retry-delay 2 --connect-timeout 20 " +
+                "-A \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\" -o \"{0}\" \"{1}\"", target, url);
+            var psi = new ProcessStartInfo(curl, args);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.WindowStyle = ProcessWindowStyle.Hidden;
+            psi.RedirectStandardError = true;
+            using (Process p = new Process())
+            {
+                p.StartInfo = psi;
+                downloadProcess = p;
+                if (!p.Start()) { error = "无法启动 curl"; return false; }
+                string err = p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                downloadProcess = null;
+                if (cancel) return false;
+                if (p.ExitCode != 0)
+                {
+                    // HTTP 416（Range 不满足，通常是已下完）或 33（不支持续传）时重试一次全量下载
+                    if (File.Exists(target) && new FileInfo(target).Length > 0)
+                    {
+                        Say("   已存在部分文件，改为整文件重新下载");
+                        TryDelete(target);
+                        return DownloadWithCurlNoResume(curl, url, target, out error);
+                    }
+                    error = string.IsNullOrEmpty(err) ? ("curl 退出码 " + p.ExitCode) : err.Trim();
+                    return false;
+                }
+            }
+            return File.Exists(target) && new FileInfo(target).Length > 0;
+        }
+
+        // curl 不带断点续传的全量下载（重试一次）
+        private bool DownloadWithCurlNoResume(string curl, string url, string target, out string error)
+        {
+            error = "";
+            string args = string.Format("-L --retry 3 --retry-delay 2 --connect-timeout 20 " +
+                "-A \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\" -o \"{0}\" \"{1}\"", target, url);
+            var psi = new ProcessStartInfo(curl, args);
+            psi.UseShellExecute = false; psi.CreateNoWindow = true;
+            psi.WindowStyle = ProcessWindowStyle.Hidden; psi.RedirectStandardError = true;
+            using (Process p = new Process())
+            {
+                p.StartInfo = psi;
+                downloadProcess = p;
+                if (!p.Start()) { error = "无法启动 curl"; return false; }
+                string err = p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                downloadProcess = null;
+                if (cancel) return false;
+                if (p.ExitCode != 0) { error = string.IsNullOrEmpty(err) ? ("curl 退出码 " + p.ExitCode) : err.Trim(); return false; }
+            }
+            return File.Exists(target) && new FileInfo(target).Length > 0;
+        }
+
+        // BITS 后台智能传输，同样支持断点续传；老系统（无 curl）兜底
+        private bool DownloadWithBits(string url, string target, out string error)
+        {
+            error = "";
+            string job = "HitWin11Deploy_" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            int code = RunProcess("bitsadmin.exe",
+                string.Format("/transfer {0} /download /priority normal \"{1}\" \"{2}\"", job, url, target), out error);
+            return code == 0 && File.Exists(target) && new FileInfo(target).Length > 0;
+        }
+
+        // 最后兜底：内置下载器。强制 TLS 1.2（.NET 4.0 默认 TLS 1.0 已被大量站点禁用）
+        private void DownloadWithWebClient(string url, string target)
+        {
+            try
+            {
+                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072 | (SecurityProtocolType)768; // TLS1.2 / TLS1.1
+            }
+            catch { }
             using (var wc = new WebClient())
             {
-                wc.Headers.Add("User-Agent", "Mozilla/5.0 HitWin11Deploy");
-                wc.DownloadProgressChanged += (s, e) =>
-                {
-                    // 只在大跨度时打印，避免刷屏
-                    if (e.ProgressPercentage % 25 == 0)
-                        Say("   已下载 " + e.ProgressPercentage + "%");
-                };
-                wc.DownloadFile(it.Url, target);
+                wc.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HitWin11Deploy");
+                wc.DownloadFile(url, target);
             }
-            Say("   已下载：" + it.FileName + "（未自动安装，请手动运行）");
+        }
+
+        private static int RunProcess(string exe, string args, out string error)
+        {
+            error = "";
+            var psi = new ProcessStartInfo(exe, args);
+            psi.UseShellExecute = false; psi.CreateNoWindow = true;
+            psi.WindowStyle = ProcessWindowStyle.Hidden; psi.RedirectStandardError = true;
+            using (Process p = Process.Start(psi))
+            {
+                error = p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                return p.ExitCode;
+            }
+        }
+
+        private static void TryDelete(string path)
+        {
+            try { if (File.Exists(path)) File.Delete(path); }
+            catch { }
         }
 
         private void DoOpenPage(AppItem it)

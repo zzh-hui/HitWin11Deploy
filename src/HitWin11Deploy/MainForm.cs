@@ -227,8 +227,9 @@ namespace HitWin11Deploy
                     Text = "", Left = 14, Top = 14, Width = 20, Height = 20,
                     Cursor = Cursors.Hand, Tag = it
                 };
-                // 默认全部不勾选：任何项都不预先选中
-                cb.Checked = false;
+                // 默认全部不勾选；但切页回来时恢复此前勾选，避免跨页选择丢失
+                bool saved;
+                cb.Checked = checkedState.TryGetValue(it.Id, out saved) && saved;
                 checks.Add(cb);
                 card.Controls.Add(cb);
 
@@ -356,6 +357,7 @@ namespace HitWin11Deploy
         {
             if (checks == null) return;
             foreach (var cb in checks) cb.Checked = val;
+            SyncChecksToState(); // 全选/清空后立刻落到全局状态，切页不丢
         }
 
         private List<AppItem> CollectChecked()
