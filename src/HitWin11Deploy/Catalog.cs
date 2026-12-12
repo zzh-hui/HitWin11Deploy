@@ -81,6 +81,12 @@ namespace HitWin11Deploy
                 Url = "https://dldir1.qq.com/weixin/Windows/WeChatSetup.exe",
                 FileName = "WeChatSetup.exe"
             });
+            Add(list, new AppItem("qq", "QQ（64 位）", "常用软件", AppKind.Download)
+            {
+                Desc = "QQ NT 版 9.9.38 x64（2026-12 官方最新版）· 腾讯官网 Windows 版下载按钮的官方直链，无捆绑。新版发布后直链可能失效，届时到 im.qq.com/pcqq 手动下载即可",
+                Url = "https://qqdl.gtimg.cn/qqfile/QQNTV2/9.9.38/release/35c0ae46/QQ_9.9.38_261207_x64_01.exe",
+                FileName = "QQ_9.9.38_x64.exe"
+            });
             Add(list, new AppItem("vlc", "VLC media player（64 位）", "常用软件", AppKind.Download)
             {
                 Desc = "开源播放器 · 官方 64 位安装包 3.0.24（Win11 只有 64 位，ARM64 机型请到官网选 ARM64 版）",
@@ -186,7 +192,7 @@ namespace HitWin11Deploy
             // ---------- 六、驱动（独立区，吾爱破解免扫码版）----------
             Add(list, new AppItem("drvceo", "驱动总裁（吾爱免扫码版）", "驱动", AppKind.Driver)
             {
-                Desc = "v2.18.0.10 免扫码绿色单文件版 · 已去除 QQ 游戏/软件魔盒/biubiu 等捆绑\n蓝奏云直链，不用官网版（官网版会静默装第三方程序）",
+                Desc = "2.18.0.10 免扫码绿色单文件版 · 安装完成页若有 biubiu / 软件魔盒勾选，请取消\n勾选后自动填提取码、自动取直链并下载，不打开网页（失败时回退到浏览器手动下载）",
                 Url = DRIVER_LANZOU
             });
 

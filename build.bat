@@ -25,6 +25,7 @@ if not exist bin\Release mkdir bin\Release
   src\HitWin11Deploy\Catalog.cs ^
   src\HitWin11Deploy\NativeMethods.cs ^
   src\HitWin11Deploy\Deployer.cs ^
+  src\HitWin11Deploy\LanzouClient.cs ^
   src\HitWin11Deploy\MainForm.cs
 
 if errorlevel 1 (

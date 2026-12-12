@@ -416,10 +416,11 @@ namespace HitWin11Deploy
 
             deployer = new Deployer(outputDir);
             deployer.Log += s => AppendLog(s);
-            deployer.Progress += (cur, total) =>
+            // 用字节级整体百分比驱动进度条：能实时反映下载进度，不再只有"第几个/共几个"跳变
+            deployer.OverallPercent += p =>
             {
-                if (bar.InvokeRequired) bar.BeginInvoke(new Action(() => { bar.Maximum = total; bar.Value = cur; }));
-                else { bar.Maximum = total; bar.Value = cur; }
+                if (bar.InvokeRequired) bar.BeginInvoke(new Action(() => SetBarPercent(p)));
+                else SetBarPercent(p);
             };
             deployer.Finished += (ok, msg) =>
             {
@@ -430,6 +431,28 @@ namespace HitWin11Deploy
             worker = new Thread(() => deployer.Run(selected));
             worker.IsBackground = true;
             worker.Start();
+        }
+
+        // 进度条：显示真实字节级百分比；-1（总大小未知）时切到跑马灯，避免卡住的错觉
+        private void SetBarPercent(int p)
+        {
+            if (p < 0)
+            {
+                if (bar.Style != ProgressBarStyle.Marquee)
+                {
+                    bar.Style = ProgressBarStyle.Marquee;
+                    bar.MarqueeAnimationSpeed = 30;
+                }
+                return;
+            }
+            if (bar.Style != ProgressBarStyle.Continuous)
+            {
+                bar.Style = ProgressBarStyle.Continuous;
+                bar.MarqueeAnimationSpeed = 0;
+            }
+            if (p > 100) p = 100;
+            if (bar.Maximum != 100) bar.Maximum = 100;
+            bar.Value = p;
         }
 
         private void FinishUI(bool ok, string msg)
