@@ -24,6 +24,10 @@ namespace HitWin11Deploy
         private Process downloadProcess;
         private HttpWebRequest activeRequest;
 
+        // 多线程下载：登记所有在飞请求，取消时一次性 Abort
+        private readonly object reqLock = new object();
+        private readonly List<HttpWebRequest> allRequests = new List<HttpWebRequest>();
+
         // 用于把"单个文件的百分比"换算成"整体百分比"
         private int currentDone;
         private int runTotal;
@@ -39,6 +43,10 @@ namespace HitWin11Deploy
             // Abort 能让阻塞中的 Read/GetResponse 立刻抛异常，取消不用再等十几分钟
             HttpWebRequest req = activeRequest;
             if (req != null) { try { req.Abort(); } catch { } }
+            lock (reqLock)
+            {
+                foreach (HttpWebRequest r in allRequests) { try { r.Abort(); } catch { } }
+            }
             // 备用 curl 进程也立即中断
             Process p = downloadProcess;
             if (p != null)
@@ -184,61 +192,222 @@ namespace HitWin11Deploy
             Say("   已下载：" + it.FileName + "（" + kb + " KB，未自动安装，请手动运行）");
         }
 
-        // 主力下载器：HttpWebRequest 流式写盘，自己掌控进度/超时/取消。
-        // 关键点：读完响应流就 Close（文件句柄立刻释放），不等服务器关闭连接。
+        // 主力下载器：探测 Content-Range，支持则多线程分片下载到 .part 临时文件，
+        // 校验总大小无误后一次性 Move 到目标文件名。好处：
+        //  1) 进度按"实际收到的字节"算，不信不可靠的 Content-Length，不会再秒到 100%；
+        //  2) 全程写 .part，目标文件不存在时不会被占用，也不会边下边变大；
+        //  3) 多线程分片，慢速单连接时明显提速。
         private bool DownloadWithHttp(string url, string target, Action<int> onPercent, out string error)
         {
             error = "";
+            const int ChunkSize = 1 << 20;      // 每片 1MB
+            const int MaxThreads = 8;
             const int BufSize = 81920;
+            const string UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HitWin11Deploy";
+            long doneBytes = 0;                 // 已下载字节（多线程累加）
+            int lastPct = -1;
+            object pctLock = new object();
+            string tmp = target + ".part";
+
             try
             {
-                // .NET 4.0 默认 TLS1.0 已被多数站点禁用，显式打开 TLS1.1/1.2
                 try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072 | (SecurityProtocolType)768; }
                 catch { }
-                ServicePointManager.DefaultConnectionLimit = 16;
+                ServicePointManager.DefaultConnectionLimit = 32;
 
-                // 每次全新下载：删掉残留，避免断点续传遇到"服务器不支持 Range"反复重试
                 TryDelete(target);
+                TryDelete(tmp);
 
-                var req = (HttpWebRequest)WebRequest.Create(url);
-                req.AllowAutoRedirect = true;
-                req.MaximumAutomaticRedirections = 10;
-                req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HitWin11Deploy";
-                req.Timeout = 30000;           // 连接超时 30s
-                req.ReadWriteTimeout = 60000;  // 单次读写超时 60s，防止中途挂死
-                req.KeepAlive = false;         // 请求 Connection: Close，收满即断
-                activeRequest = req;
+                var probe = (HttpWebRequest)WebRequest.Create(url);
+                probe.UserAgent = UA;
+                probe.Timeout = 20000;
+                probe.ReadWriteTimeout = 30000;
+                probe.KeepAlive = false;
+                probe.AddRange(0, 0);            // 只取第 1 字节，探测是否支持 Range 与总大小
+                activeRequest = probe;
+                lock (reqLock) { allRequests.Add(probe); }
 
-                using (var resp = (HttpWebResponse)req.GetResponse())
-                using (Stream rs = resp.GetResponseStream())
-                using (var fs = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None,
-                                               BufSize, FileOptions.SequentialScan))
+                long total = -1;
+                bool rangeOK = false;
+                using (var resp = (HttpWebResponse)probe.GetResponse())
                 {
-                    long total = resp.ContentLength;   // 分块编码时为 -1
-                    if (total <= 0) total = -1;
-                    byte[] buf = new byte[BufSize];
-                    long readTotal = 0;
-                    int n;
-                    while ((n = rs.Read(buf, 0, buf.Length)) > 0)
+                    if (resp.StatusCode == HttpStatusCode.PartialContent)
                     {
-                        if (cancel) throw new OperationCanceledException();
-                        fs.Write(buf, 0, n);
-                        readTotal += n;
-                        if (onPercent != null)
-                            onPercent(total > 0 ? (int)(readTotal * 100 / total) : -1);
+                        rangeOK = true;
+                        string cr = resp.Headers[HttpResponseHeader.ContentRange];
+                        // 形如 "bytes 0-0/283125176"，取最后一个 / 后的总长
+                        if (!string.IsNullOrEmpty(cr))
+                        {
+                            int slash = cr.LastIndexOf('/');
+                            if (slash >= 0)
+                            {
+                                long t;
+                                if (long.TryParse(cr.Substring(slash + 1), out t) && t > 0) total = t;
+                            }
+                        }
                     }
-                    fs.Flush();
+                    else
+                    {
+                        long cl = resp.ContentLength;
+                        if (cl > 0) total = cl;   // 不支持 Range 时也可作参考，但不用于分片
+                    }
+                }
+                lock (reqLock) { allRequests.Remove(probe); }
+                activeRequest = null;
+
+                if (cancel) throw new OperationCanceledException();
+
+                Action<long> add = delta =>
+                {
+                    long now = Interlocked.Add(ref doneBytes, delta);
+                    if (onPercent == null || total <= 0) return;
+                    int pct = (int)(now * 100 / total);
+                    if (pct > 99) pct = 99;      // 校验前绝不显示 100%
+                    lock (pctLock)
+                    {
+                        if (pct == lastPct) return;
+                        lastPct = pct;
+                    }
+                    onPercent(pct);
+                };
+
+                int threads = 1;
+                if (rangeOK && total > 0)
+                    threads = (int)Math.Min(MaxThreads, Math.Max(1, (total + ChunkSize - 1) / ChunkSize));
+                Say("   分片下载：" + threads + " 线程" + (total > 0 ? (" / 共 " + (total / 1024) + " KB") : " / 大小未知"));
+
+                if (threads > 1)
+                {
+                    // 多线程：每线程写自己的 .part.i，避免共写一个文件的锁竞争
+                    Thread[] ts = new Thread[threads];
+                    string[] errs = new string[threads];
+                    for (int i = 0; i < threads; i++)
+                    {
+                        int idx = i;
+                        long start = (long)idx * ChunkSize;
+                        long end = Math.Min(total - 1, start + ChunkSize - 1);
+                        ts[idx] = new Thread(() =>
+                        {
+                            string part = tmp + "." + idx;
+                            HttpWebRequest req = null;
+                            try
+                            {
+                                req = (HttpWebRequest)WebRequest.Create(url);
+                                req.UserAgent = UA;
+                                req.Timeout = 30000;
+                                req.ReadWriteTimeout = 60000;
+                                req.KeepAlive = false;
+                                req.AddRange(start, end);
+                                activeRequest = req;
+                                lock (reqLock) { allRequests.Add(req); }
+                                using (var resp = (HttpWebResponse)req.GetResponse())
+                                using (Stream rs = resp.GetResponseStream())
+                                using (var fs = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.Read,
+                                                               BufSize, FileOptions.SequentialScan))
+                                {
+                                    byte[] buf = new byte[BufSize];
+                                    int n;
+                                    while ((n = rs.Read(buf, 0, buf.Length)) > 0)
+                                    {
+                                        if (cancel) throw new OperationCanceledException();
+                                        fs.Write(buf, 0, n);
+                                        add(n);
+                                    }
+                                    fs.Flush();
+                                }
+                                lock (reqLock) { allRequests.Remove(req); }
+                            }
+                            catch (Exception ex)
+                            {
+                                errs[idx] = ex.Message;
+                                TryDelete(part);
+                                lock (reqLock) { if (req != null) allRequests.Remove(req); }
+                            }
+                        });
+                        ts[idx].IsBackground = true;
+                        ts[idx].Start();
+                    }
+                    foreach (Thread t in ts) t.Join();
+
+                    bool bad = false;
+                    foreach (string e in errs)
+                        if (!string.IsNullOrEmpty(e)) { error = e; bad = true; break; }
+                    if (bad) throw new Exception("分片失败：" + error);
+
+                    // 顺序拼接各片到 .part，并逐片核对长度
+                    using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.Read,
+                                                   BufSize, FileOptions.SequentialScan))
+                    {
+                        byte[] buf = new byte[BufSize];
+                        for (int i = 0; i < threads; i++)
+                        {
+                            string part = tmp + "." + i;
+                            long start = (long)i * ChunkSize;
+                            long end = Math.Min(total - 1, start + ChunkSize - 1);
+                            long want = end - start + 1;
+                            if (!File.Exists(part) || new FileInfo(part).Length != want)
+                                throw new Exception("第 " + (i + 1) + " 片不完整");
+                            using (var ps = new FileStream(part, FileMode.Open, FileAccess.Read, FileShare.Read, BufSize))
+                            {
+                                int n;
+                                while ((n = ps.Read(buf, 0, buf.Length)) > 0) fs.Write(buf, 0, n);
+                            }
+                            TryDelete(part);
+                        }
+                        fs.Flush();
+                    }
+                }
+                else
+                {
+                    // 单线程：不支持 Range，流式写 .part，靠实际字节算进度
+                    var req = (HttpWebRequest)WebRequest.Create(url);
+                    req.UserAgent = UA;
+                    req.Timeout = 30000;
+                    req.ReadWriteTimeout = 60000;
+                    req.KeepAlive = false;
+                    activeRequest = req;
+                    lock (reqLock) { allRequests.Add(req); }
+                    using (var resp = (HttpWebResponse)req.GetResponse())
+                    using (Stream rs = resp.GetResponseStream())
+                    using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.Read,
+                                                   BufSize, FileOptions.SequentialScan))
+                    {
+                        byte[] buf = new byte[BufSize];
+                        int n;
+                        while ((n = rs.Read(buf, 0, buf.Length)) > 0)
+                        {
+                            if (cancel) throw new OperationCanceledException();
+                            fs.Write(buf, 0, n);
+                            add(n);
+                            if (total <= 0 && onPercent != null) onPercent(-1); // 真·未知大小 → 跑马灯
+                        }
+                        fs.Flush();
+                    }
+                    lock (reqLock) { allRequests.Remove(req); }
                 }
 
                 activeRequest = null;
+                if (cancel) throw new OperationCanceledException();
+
+                // 校验：拿到 Total 时，实际字节必须等于 Total 才算成功
+                long actual = File.Exists(tmp) ? new FileInfo(tmp).Length : 0;
+                if (actual == 0) throw new Exception("下载后文件为空");
+                if (total > 0 && actual != total)
+                    throw new Exception("文件大小不符：应为 " + total + "，实际 " + actual);
+
+                // 校验通过才原子改名：目标文件此刻才出现，且已是完整文件，不会被占用
+                TryDelete(target);
+                File.Move(tmp, target);
                 if (onPercent != null) onPercent(100);
-                return File.Exists(target) && new FileInfo(target).Length > 0;
+                return true;
             }
             catch (Exception ex)
             {
                 activeRequest = null;
-                // 删掉不完整文件，避免下次误当作已下载完整
+                lock (reqLock) { allRequests.Clear(); }
+                TryDelete(tmp);
                 TryDelete(target);
+                for (int i = 0; i < MaxThreads; i++) TryDelete(tmp + "." + i);
                 error = ex.Message;
                 if (cancel) throw;
                 return false;
